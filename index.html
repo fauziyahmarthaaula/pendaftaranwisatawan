@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Wisatawan</title>
+
+<style>
+
+body{
+    font-family:Arial, Helvetica, sans-serif;
+    background:#f2f2f2;
+}
+
+.container{
+    width:700px;
+    margin:40px auto;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0px 0px 10px rgba(0,0,0,.2);
+}
+
+h2{
+    text-align:center;
+}
+
+label{
+    font-weight:bold;
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin-top:5px;
+    margin-bottom:15px;
+    box-sizing:border-box;
+}
+
+button{
+    padding:10px 18px;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+    color:white;
+    font-size:15px;
+}
+
+.btnSimpan{
+    background:#0d6efd;
+}
+
+.btnReset{
+    background:#6c757d;
+}
+
+button:hover{
+    opacity:.9;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:25px;
+}
+
+table th{
+    background:#0d6efd;
+    color:white;
+    padding:10px;
+}
+
+table td{
+    border:1px solid #ddd;
+    padding:10px;
+}
+
+table tr:nth-child(even){
+    background:#f7f7f7;
+}
+
+#pesan{
+    margin-top:15px;
+    font-weight:bold;
+    color:green;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Form Data Wisatawan</h2>
+
+<label>ID Wisatawan</label>
+<input type="text" id="id_wisatawan">
+
+<label>Nama Wisatawan</label>
+<input type="text" id="nama_wisatawan">
+
+<button class="btnSimpan" onclick="simpanData()">Simpan</button>
+<button class="btnReset" onclick="resetForm()">Reset</button>
+
+<div id="pesan"></div>
+
+<h3>Daftar Wisatawan</h3>
+
+<table>
+
+<thead>
+<tr>
+<th>No</th>
+<th>ID Wisatawan</th>
+<th>Nama Wisatawan</th>
+</tr>
+</thead>
+
+<tbody id="dataWisatawan">
+
+</tbody>
+
+</table>
+
+</div>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+getFirestore,
+doc,
+setDoc,
+collection,
+onSnapshot
+}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+
+apiKey: "AIzaSyD3y1_F_nTWMy0bUZxPxv8pFe-YckB9Zx4",
+authDomain: "martha2026-4a378.firebaseapp.com",
+projectId: "martha2026-4a378",
+storageBucket: "martha2026-4a378.firebasestorage.app",
+messagingSenderId: "394288137699",
+appId: "1:394288137699:web:4c5a89f655f0c144798cd6"
+
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+//========================
+// SIMPAN DATA
+//========================
+
+window.simpanData = async function(){
+
+let id=document.getElementById("id_wisatawan").value.trim();
+let nama=document.getElementById("nama_wisatawan").value.trim();
+
+if(id=="" || nama==""){
+
+alert("Semua data harus diisi");
+
+return;
+
+}
+
+try{
+
+await setDoc(doc(db,"wisatawan",id),{
+
+id_wisatawan:id,
+nama_wisatawan:nama
+
+});
+
+document.getElementById("pesan").innerHTML="Data berhasil disimpan.";
+
+resetForm();
+
+}catch(e){
+
+alert(e);
+
+}
+
+}
+
+//========================
+// RESET
+//========================
+
+window.resetForm=function(){
+
+document.getElementById("id_wisatawan").value="";
+document.getElementById("nama_wisatawan").value="";
+
+}
+
+//========================
+// TAMPIL DATA REALTIME
+//========================
+
+const tbody=document.getElementById("dataWisatawan");
+
+onSnapshot(collection(db,"wisatawan"),(snapshot)=>{
+
+tbody.innerHTML="";
+
+let no=1;
+
+snapshot.forEach((doc)=>{
+
+let data=doc.data();
+
+tbody.innerHTML +=`
+
+<tr>
+
+<td>${no++}</td>
+
+<td>${data.id_wisatawan}</td>
+
+<td>${data.nama_wisatawan}</td>
+
+</tr>
+
+`;
+
+});
+
+});
+
+</script>
+
+</body>
+</html>
